@@ -9,12 +9,21 @@
 #       ufw allow in on tailscale0 to any port 32400 proto tcp
 #     Remote Access in Plex is off and the router forwards nothing.
 #   - The GTX 1050 Ti handles transcoding through NVENC and
-#     NVDEC, so the CPU does not have to.
+#     NVDEC, so the CPU does not have to. The host must install
+#     the NVIDIA encode/decode userspace libraries matching the
+#     kernel driver; the container toolkit mounts the devices,
+#     not the encode libraries. Verify with a one-frame
+#     synthetic h264_nvenc encode before relying on it.
 #   - Config, metadata, and transcodes live on the SSD. The
 #     movie and anime libraries live on the 2 TB HDD.
 #   - Plex keeps its database inside the ./config bind, so there are no
 #     external database credentials to interpolate. PLEX_CLAIM is the
 #     only interpolated variable and stays optional by design.
+#   - Logs are capped (10 MiB x 3 rotated files) so they cannot
+#     grow without bound, and no-new-privileges blocks privilege
+#     escalation inside the container. This image drops
+#     privileges through syscalls, not setuid binaries, so
+#     startup is unaffected.
 # ============================================================
 
 name: plex-media-server
@@ -47,4 +56,11 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu, video] # GTX 1050 Ti NVENC and NVDEC
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
     restart: always

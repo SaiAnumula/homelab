@@ -6,6 +6,20 @@
 #   HDD (/mnt/wd2tb): original photos and videos
 #   SSD: thumbnails, encoded video, profile images, and the
 #        Postgres database, which are read most often
+#
+# Hardening applied to every service below:
+#   - json-file logs are capped at 10 MiB x 3 rotated files, so
+#     container logs cannot grow without bound on the root SSD.
+#   - no-new-privileges blocks privilege escalation inside the
+#     container. These images drop privileges through syscalls
+#     (not by execing setuid binaries), so startup is unaffected.
+#
+# GPU prerequisite: NVENC transcoding also needs the host to
+# install the NVIDIA encode/decode userspace libraries matching
+# the kernel driver. The NVIDIA Container Toolkit mounts the
+# driver devices, but a missing libnvidia-encode fails at encode
+# time, so verify with a one-frame synthetic h264_nvenc test
+# before relying on hardware transcoding.
 # ============================================================
 
 name: immich
@@ -42,6 +56,13 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu, video] # GTX 1050 Ti NVENC for video transcoding
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
     restart: always
 
   immich-machine-learning:
@@ -56,6 +77,13 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu, compute] # GTX 1050 Ti CUDA for face recognition and smart search
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
     restart: always
 
   postgres:
@@ -67,11 +95,25 @@ services:
       POSTGRES_DB: ${DB_DATABASE:?set DB_DATABASE in .env}
     volumes:
       - ./postgres:/var/lib/postgresql/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
     restart: always
 
   redis:
     container_name: immich_redis
     image: docker.io/redis:6.2-alpine
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
     restart: always
 
 volumes:
