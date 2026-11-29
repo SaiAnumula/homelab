@@ -11,8 +11,8 @@
 #   - json-file logs are capped at 10 MiB x 3 rotated files, so
 #     container logs cannot grow without bound on the root SSD.
 #   - no-new-privileges blocks privilege escalation inside the
-#     container. These images drop privileges through syscalls
-#     (not by execing setuid binaries), so startup is unaffected.
+#     container. Verified cleanly with these pinned images;
+#     re-verify on major base-image upgrades.
 #
 # GPU prerequisite: NVENC transcoding also needs the host to
 # install the NVIDIA encode/decode userspace libraries matching

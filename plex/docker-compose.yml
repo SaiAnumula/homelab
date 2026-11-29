@@ -21,9 +21,10 @@
 #     only interpolated variable and stays optional by design.
 #   - Logs are capped (10 MiB x 3 rotated files) so they cannot
 #     grow without bound, and no-new-privileges blocks privilege
-#     escalation inside the container. This image drops
-#     privileges through syscalls, not setuid binaries, so
-#     startup is unaffected.
+#     escalation inside the container. Verified to start cleanly
+#     and run Plex as uid 1000 via s6-overlay's root fallback
+#     (the image ships a setuid s6-overlay-suexec helper, so
+#     re-verify after linuxserver.io base-image upgrades).
 # ============================================================
 
 name: plex-media-server

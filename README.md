@@ -73,7 +73,7 @@ The runtime has two parts. The container toolkit mounts the driver devices into 
 
 ### Bounded container logs
 
-Every service in these templates caps its `json-file` logs at three rotated files of 10 MiB and sets `no-new-privileges`. Docker's default log driver keeps appending without a limit, and media servers can log heavily during scans and transcodes, which grows the root SSD silently. The cap bounds the worst case per container to 30 MiB. The images used here drop privileges through syscalls rather than execing setuid binaries, so `no-new-privileges` does not affect startup. Apply the changes by recreating one service at a time and confirming it starts and reports healthy before moving to the next.
+Every service in these templates caps its `json-file` logs at three rotated files of 10 MiB and sets `no-new-privileges`. Docker's default log driver keeps appending without a limit, and media servers can log heavily during scans and transcodes, which grows the root SSD silently. The cap bounds the worst case per container to 30 MiB. Each pinned image here was verified to start cleanly under `no-new-privileges` (note: the linuxserver.io Plex image ships a setuid `s6-overlay-suexec` helper and relies on s6-overlay's root fallback to still drop Plex to uid 1000 cleanly; re-verify after future linuxserver.io base-image updates). Apply the changes by recreating one service at a time and confirming it starts and reports healthy before moving to the next.
 
 ### Root-capacity monitoring
 
