@@ -30,7 +30,7 @@ flowchart TD
 
     subgraph Home["Home LAN"]
         Router["Home router (NAT, no port forwards)"]
-        Server["Ubuntu home server<br/>Immich, Jellyfin, Plex,<br/>Homepage, Wallos, Cockpit,<br/>Mission Control,<br/>Prometheus, Grafana, Loki, Alloy, Alertmanager"]
+        Server["Ubuntu home server<br/>Immich, Jellyfin,<br/>Homepage, Wallos, Cockpit,<br/>Mission Control,<br/>Prometheus, Grafana, Loki, Alloy, Alertmanager"]
     end
 
     subgraph Remote["Remote network (externally managed)"]
@@ -66,8 +66,7 @@ On the home server, Compose stacks use isolated bridge networks where possible a
 | Homepage (nginx proxy + dashboard) | `homepage_default` (bridge) | `127.0.0.1:3010` | Tailscale Serve HTTPS (`:8443`) |
 | Wallos | `wallos_wallos_internal` (bridge) | `127.0.0.1:8282` | Tailscale Serve HTTPS (`:10443`) |
 | Grafana, Prometheus, Loki, Alertmanager | `monitoring_mon` (bridge) | `tailscale0` IP only (`:3000`, `:9090`, `:3100`, `:9093`) | Direct over tailnet |
-| Plex | `host` | `:32400` + GDM discovery | Host firewall restricts `:32400` to `tailscale0` |
-| Jellyfin | `host` | `:8096` | Behind host firewall |
+| Jellyfin | `host` | `:8096` | Host firewall accepts it only on `tailscale0` |
 | `node-exporter`, `cAdvisor`, `Alloy`, `blackbox` | `host` | Host stack | Metrics scraped by Prometheus, logs pushed to Loki |
 | Cockpit (all Linux hosts) | Native systemd | `127.0.0.1:9091` on home server | Tailscale Serve HTTPS (`:9443`) and tailnet access |
 | Mission Control | Native systemd | Dashboard `:8080`, agents `:4242` | Tailscale peer polling across sites |
@@ -76,9 +75,10 @@ On the home server, Compose stacks use isolated bridge networks where possible a
 
 - The home LAN and the remote network are separate physical networks with no shared Layer 2 broadcast domain. The remote devices sit on separate externally managed wired and Wi-Fi subnets and do not rely on direct local-LAN connectivity between each other. Tailscale is the common logical network connecting all devices across both locations.
 - The home server does not advertise subnet routes or act as a Tailscale exit node.
-- In this repository's templates, Immich and Jellyfin bind only to the server's Tailscale address. On the live server, Immich, Homepage, Wallos, and Cockpit publish to loopback and Tailscale Serve terminates HTTPS for the tailnet. Jellyfin runs with host networking behind the host firewall, and Plex uses host networking in both the template and live setup with the host firewall limiting port `32400` to `tailscale0`.
+- In this repository's templates, Immich and Jellyfin bind only to the server's Tailscale address. On the live server, Immich, Homepage, Wallos, and Cockpit publish to loopback and Tailscale Serve terminates HTTPS for the tailnet. Jellyfin runs with host networking, and the host firewall accepts its port only on `tailscale0`.
 - Grafana, Prometheus, Loki, and Alertmanager bind directly to the home server's `tailscale0` address rather than `0.0.0.0`.
-- SSH and admin interfaces accept connections only over the tailnet or the host's local network, scoped by UFW.
+- UFW on the home server and the laptop node denies inbound traffic by default and accepts it only on `tailscale0`. The home server also allows a few container-to-host ports on internal Docker bridges for health checks and metrics. On those two hosts, SSH and admin interfaces are not reachable from the local network.
+- A Tailscale ACL limits the servers and the desktop to my own devices, and its tests check that shared users are denied.
 - The Playit tunnel forwards only the port of the active game server.
-- Prometheus, Grafana, Loki, Alloy, Alertmanager, Homepage, and Wallos run on the live hosts outside the three Compose templates in this repository.
+- Prometheus, Grafana, Loki, Alloy, Alertmanager, Homepage, and Wallos run on the live hosts outside the Compose templates in this repository.
 - This public copy leaves out secrets, private IP addresses, `.ts.net` hostnames, MAC addresses, and Tailscale ACL policy.

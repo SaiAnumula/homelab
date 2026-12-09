@@ -84,7 +84,7 @@
   <!-- Box 2: Docker Host Network -->
   <rect class="box" x="556" y="196" width="264" height="72"/>
   <text class="b-title" x="568" y="216">Docker Host Network</text>
-  <text class="b-txt" x="568" y="236">Plex (:32400 -&gt; tailscale0), Jellyfin</text>
+  <text class="b-txt" x="568" y="236">Jellyfin (host network, tailscale0 only)</text>
   <text class="b-txt" x="568" y="252">node-exporter, cAdvisor, Alloy, blackbox</text>
 
   <!-- Box 3: Host Services -->

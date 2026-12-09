@@ -13,8 +13,6 @@
 data/
 immich/upload/
 immich/postgres/
-plex/config/
-plex/transcode/
 jellyfin/config/
 jellyfin/cache/
 
