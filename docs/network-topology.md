@@ -5,7 +5,6 @@ The homelab spans two separate physical networks connected by a Tailscale WireGu
 - The Ubuntu home server is the only homelab host on my residential home LAN. The home router forwards no inbound ports.
 - My main desktop, laptop node, Raspberry Pi 5, and admin devices sit on separate externally managed wired and Wi-Fi networks that I do not control.
 - All machines connect peer-to-peer over Tailscale. The home server is a normal Tailscale peer and does not act as a subnet router or VPN exit gateway.
-- A Playit tunnel forwards one game-server port to players outside the tailnet when an on-demand game server is running. It reaches nothing else.
 
 ## Physical topology
 
@@ -14,8 +13,8 @@ The homelab spans two separate physical networks connected by a Tailscale WireGu
 | Host | Location and network | Uplink | Hardware | Role |
 |---|---|---|---|---|
 | Ubuntu home server | Home LAN | Wired 1 GbE | Intel Core i5-3570K, NVIDIA GTX 1050 Ti, SSD + 2 TB HDD | Primary always-on Docker host, media, photos, monitoring, Mission Control dashboard |
-| Main desktop | Remote network (externally managed) | Wired Ethernet | Intel Core i5-13600KF, 24 GB DDR4, AMD Radeon RX 9070 (16 GB VRAM), CachyOS | Daily workstation, local AI workloads (paused), on-demand game servers |
-| Laptop node | Remote network (externally managed) | Wi-Fi | Intel Core i3-1215U, 16 GB RAM, Ubuntu 24.04 LTS | Secondary Docker host (monitoring agents) and on-demand game servers |
+| Main desktop | Remote network (externally managed) | Wired Ethernet | Intel Core i5-13600KF, 24 GB DDR4, AMD Radeon RX 9070 (16 GB VRAM), CachyOS | Daily workstation, local AI workloads (paused) |
+| Laptop node | Remote network (externally managed) | Wi-Fi | Intel Core i3-1215U, 16 GB RAM, Ubuntu 24.04 LTS | Secondary Docker host (monitoring agents) |
 | Raspberry Pi 5 | Remote network (externally managed) | External network | 4 GB model | NAS proof of concept |
 | Admin devices | Remote / mobile | Wi-Fi / cellular | Laptop, tablet, phone | Administration and service access over Tailscale |
 
@@ -26,7 +25,6 @@ The homelab spans two separate physical networks connected by a Tailscale WireGu
 ```mermaid
 flowchart TD
     Internet((Internet))
-    Tunnel["Playit game tunnel"]
 
     subgraph Home["Home LAN"]
         Router["Home router (NAT, no port forwards)"]
@@ -38,15 +36,10 @@ flowchart TD
         Laptop["Laptop node (Ubuntu)<br/>node-exporter, cAdvisor, Alloy,<br/>Cockpit, Mission Control agent"]
         Pi["Raspberry Pi 5 NAS PoC"]
         Admin["Admin devices"]
-        Game["On-demand game server"]
     end
 
     Internet --> Router
     Router --> Server
-    Internet --> Tunnel
-    Tunnel --> Game
-    Desktop -.- Game
-    Laptop -.- Game
     Server -. "Tailscale telemetry polling" .-> Desktop
     Server -. "Tailscale telemetry polling" .-> Laptop
     Laptop -. "Tailscale metrics and logs" .-> Server
@@ -79,6 +72,5 @@ On the home server, Compose stacks use isolated bridge networks where possible a
 - Grafana, Prometheus, Loki, and Alertmanager bind directly to the home server's `tailscale0` address rather than `0.0.0.0`.
 - UFW on the home server and the laptop node denies inbound traffic by default and accepts it only on `tailscale0`. The home server also allows a few container-to-host ports on internal Docker bridges for health checks and metrics. On those two hosts, SSH and admin interfaces are not reachable from the local network.
 - A Tailscale ACL limits the servers and the desktop to my own devices, and its tests check that shared users are denied.
-- The Playit tunnel forwards only the port of the active game server.
 - Prometheus, Grafana, Loki, Alloy, Alertmanager, Homepage, and Wallos run on the live hosts outside the Compose templates in this repository.
 - This public copy leaves out secrets, private IP addresses, `.ts.net` hostnames, MAC addresses, and Tailscale ACL policy.
