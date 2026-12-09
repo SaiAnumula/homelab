@@ -11,8 +11,8 @@ It does not contain credentials, private IP addresses, media, personal data, or 
 | System | Hardware | Role |
 |---|---|---|
 | Ubuntu home server | NVIDIA GTX 1050 Ti, SSD plus a 2 TB HDD | Always-on Docker host for Jellyfin, Immich, Homepage, Wallos, and monitoring |
-| Main desktop | Intel Core i5-13600KF, 24 GB DDR4, AMD Radeon RX 9070 (16 GB VRAM), CachyOS | Daily workstation, local AI inference, and larger game servers |
-| Laptop node | Reused laptop running Ubuntu | Secondary Docker host (monitoring agents) and smaller game servers |
+| Main desktop | Intel Core i5-13600KF, 24 GB DDR4, AMD Radeon RX 9070 (16 GB VRAM), CachyOS | Daily workstation, local AI inference, and the game server |
+| Laptop node | Reused laptop running Ubuntu | Secondary Docker host (monitoring agents) and the game server when needed |
 | Raspberry Pi 5 | 4 GB model | NAS proof of concept |
 | Admin devices | Laptops and phones on the tailnet | Remote administration |
 
@@ -34,19 +34,19 @@ The always-on services are unaffected because Jellyfin, Immich, and the dashboar
 | Prometheus, Grafana, Loki, Alloy, and Alertmanager | Metrics, dashboards, log aggregation, and alerting to Discord for every host and its containers | Home server | Always on |
 | restic | Encrypted, deduplicated backups of photos, configs, and the desktop | Home server and desktop | Scheduled |
 | Cockpit | Host administration web UI over Tailscale | All Linux hosts | Always on |
-| Minecraft and Palworld | Multiplayer game servers, run as systemd services | Desktop or laptop node | Started when needed |
+| Minecraft | Multiplayer game server, run as a systemd service | Desktop or laptop node | Started when needed |
 
 I retired Plex in December 2026, and Jellyfin now serves the media library on its own. The Plex config is archived on the server in case I need it back.
 
 ## Networking and access
 
-Every homelab service and admin interface is reachable only over Tailscale, apart from the game ports described below. The home router forwards no ports.
+Every homelab service and admin interface is reachable only over Tailscale, apart from the game port described below. The home router forwards no ports.
 
 The Compose files in this repository are sanitized templates of the live deployment, and the two do not match everywhere. In the templates, Immich and Jellyfin publish their web ports on the server's Tailscale address. On the live server, Immich publishes to loopback and Tailscale Serve forwards the tailnet to it. Jellyfin runs with host networking, and the host firewall keeps it off the LAN.
 
 The firewall on the home server and the laptop node denies all inbound traffic by default and accepts it only on the `tailscale0` interface. On the home server, a few extra rules let containers on internal Docker bridges reach host ports for health checks and metrics. SSH, Cockpit, and every web UI go through the tailnet. A Tailscale ACL limits the servers and the desktop to my own devices, and the policy file has tests that deny access from shared users.
 
-Game servers use a separate path. When friends outside the tailnet need to join, a Playit tunnel forwards only the game port. The rest of the network and every admin interface stay private.
+The game server uses a separate path. When friends outside the tailnet need to join, a Playit tunnel forwards only the game port. The rest of the network and every admin interface stay private.
 
 See [docs/network-topology.md](docs/network-topology.md) for the diagram and trust boundaries.
 
@@ -56,7 +56,7 @@ See [docs/network-topology.md](docs/network-topology.md) for the diagram and tru
 
 - CPU, GPU, VRAM, memory, disk, and temperature
 - Docker container state and health
-- The systemd units I list, including `minecraft.service` and `palworld.service`
+- The systemd units I list, including `minecraft.service`
 - SMART health for each drive, when `smartctl` is available
 
 Agents listen only on the LAN and the tailnet.
@@ -112,7 +112,7 @@ Backups use restic, which encrypts and deduplicates every snapshot. Photos go of
 
 ### Reused hardware
 
-The always-on services run on hardware I already had. Bigger game servers run on the desktop only while people are playing.
+The always-on services run on hardware I already had. The game server runs on the desktop only while people are playing.
 
 ## Repository layout
 
