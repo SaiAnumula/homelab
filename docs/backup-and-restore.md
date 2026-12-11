@@ -42,6 +42,12 @@ The monthly retention job runs `restic forget --prune` with the policy in the ta
 
 Jellyfin keeps its library in a SQLite database that it writes while running. The job copies the database with SQLite's online backup API, runs `PRAGMA integrity_check` on the copy, and backs up the copy instead of the live file. It refuses to run if the HDD is not mounted.
 
+## Desktop (local)
+
+The desktop job backs up my home directory to the home server's HDD over SFTP. It skips paths in an exclude file, folders with a `.nobackup` marker or a cache tag, and Python virtualenvs.
+
+This repository has no off-site copy and no retention policy yet.
+
 ## Restore drills
 
 I run two Immich drills every quarter, and a systemd timer posts the reminder to Discord. Both drills run on the home server in throwaway locations and never touch the live containers or data.
