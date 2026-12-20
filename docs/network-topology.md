@@ -28,7 +28,7 @@ flowchart TD
 
     subgraph Home["Home LAN"]
         Router["Home router (NAT, no port forwards)"]
-        Server["Ubuntu home server<br/>Immich, Jellyfin,<br/>Homepage, Wallos, Cockpit,<br/>Mission Control,<br/>Prometheus, Grafana, Loki, Alloy, Alertmanager"]
+        Server["Ubuntu home server<br/>Immich, Jellyfin,<br/>Homepage, Wallos, Cockpit,<br/>Mission Control,<br/>Prometheus, Grafana, Loki, Alloy, Alertmanager (stopped)"]
     end
 
     subgraph Remote["Remote network (externally managed)"]
@@ -42,12 +42,14 @@ flowchart TD
     Router --> Server
     Server -. "Tailscale telemetry polling" .-> Desktop
     Server -. "Tailscale telemetry polling" .-> Laptop
-    Laptop -. "Tailscale metrics and logs" .-> Server
+    Laptop -. "Tailscale metrics and logs (inactive)" .-> Server
     Admin -. "Tailscale Serve HTTPS & SSH" .-> Server
     Admin -. "Tailscale administration" .-> Desktop
     Admin -. "Tailscale administration" .-> Laptop
     Admin -. "Tailscale administration" .-> Pi
 ```
+
+The Prometheus, Grafana, Loki, Alloy, and Alertmanager containers are stopped as of December 2026, as are the exporters on the home server and the desktop. Mission Control is the monitoring that runs now. The diagrams and tables on this page still show where the stopped containers sit and how they bind.
 
 ## Docker networking and Tailscale connectivity
 
@@ -58,9 +60,9 @@ On the home server, Compose stacks use isolated bridge networks where possible a
 | Immich (`immich_server`, ML, Postgres, Redis) | `immich_default` (bridge) | `127.0.0.1:2283` | Tailscale Serve HTTPS (`:443`) and TCP (`:2283`) |
 | Homepage (nginx proxy + dashboard) | `homepage_default` (bridge) | `127.0.0.1:3010` | Tailscale Serve HTTPS (`:8443`) |
 | Wallos | `wallos_wallos_internal` (bridge) | `127.0.0.1:8282` | Tailscale Serve HTTPS (`:10443`) |
-| Grafana, Prometheus, Loki, Alertmanager | `monitoring_mon` (bridge) | `tailscale0` IP only (`:3000`, `:9090`, `:3100`, `:9093`) | Direct over tailnet |
+| Grafana, Prometheus, Loki, Alertmanager | `monitoring_mon` (bridge) | `tailscale0` IP only (`:3000`, `:9090`, `:3100`, `:9093`) | Direct over tailnet (stopped) |
 | Jellyfin | `host` | `:8096` | Host firewall accepts it only on `tailscale0` |
-| `node-exporter`, `cAdvisor`, `Alloy`, `blackbox` | `host` | Host stack | Metrics scraped by Prometheus, logs pushed to Loki |
+| `node-exporter`, `cAdvisor`, `Alloy`, `blackbox` | `host` | Host stack | Metrics scraped by Prometheus, logs pushed to Loki (stopped) |
 | Cockpit (all Linux hosts) | Native systemd | `127.0.0.1:9091` on home server | Tailscale Serve HTTPS (`:9443`) and tailnet access |
 | Mission Control | Native systemd | Dashboard `:8080`, agents `:4242` | Tailscale peer polling across sites |
 
@@ -69,8 +71,8 @@ On the home server, Compose stacks use isolated bridge networks where possible a
 - The home LAN and the remote network are separate physical networks with no shared Layer 2 broadcast domain. The remote devices sit on separate externally managed wired and Wi-Fi subnets and do not rely on direct local-LAN connectivity between each other. Tailscale is the common logical network connecting all devices across both locations.
 - The home server does not advertise subnet routes or act as a Tailscale exit node.
 - In this repository's templates, Immich and Jellyfin bind only to the server's Tailscale address. On the live server, Immich, Homepage, Wallos, and Cockpit publish to loopback and Tailscale Serve terminates HTTPS for the tailnet. Jellyfin runs with host networking, and the host firewall accepts its port only on `tailscale0`.
-- Grafana, Prometheus, Loki, and Alertmanager bind directly to the home server's `tailscale0` address rather than `0.0.0.0`.
+- When running, Grafana, Prometheus, Loki, and Alertmanager bind directly to the home server's `tailscale0` address rather than `0.0.0.0`.
 - UFW on the home server and the laptop node denies inbound traffic by default and accepts it only on `tailscale0`. The home server also allows a few container-to-host ports on internal Docker bridges for health checks and metrics. On those two hosts, SSH and admin interfaces are not reachable from the local network.
 - A Tailscale ACL limits the servers and the desktop to my own devices, and its tests check that shared users are denied.
-- Prometheus, Grafana, Loki, Alloy, Alertmanager, Homepage, and Wallos run on the live hosts outside the Compose templates in this repository.
+- Homepage and Wallos run on the live hosts outside the Compose templates in this repository. The stopped Prometheus, Grafana, Loki, Alloy, and Alertmanager containers are also still installed outside those templates.
 - This public copy leaves out secrets, private IP addresses, `.ts.net` hostnames, MAC addresses, and Tailscale ACL policy.

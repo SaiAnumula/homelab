@@ -11,7 +11,7 @@ Every job uses [restic](https://restic.net/). restic encrypts and deduplicates e
 | Immich photos and videos, the latest Immich database dump, and the stack's Compose and env files | Google Drive (off-site) | Daily | 30 daily, 12 weekly, 24 monthly, every yearly | Weekly verify job (see below) |
 | Jellyfin config and database | HDD on the home server | Daily | 14 daily, 8 weekly, 12 monthly | `restic check --read-data-subset=5%` after each run |
 | Obsidian vault | HDD on the home server, plus a separate Google Drive repository | Hourly | 24 hourly, 14 daily, 8 weekly, 12 monthly, 2 yearly | `restic check --read-data-subset=5%` after each run, for both repositories |
-| Desktop home directory | HDD on the home server, over SFTP | Daily | Not pruned yet | Restore test (see the log) |
+| Desktop home directory | HDD on the home server, over SFTP | Daily at 14:00 | Not pruned yet | Restore test (see the log) |
 
 These are left out on purpose:
 
@@ -45,6 +45,8 @@ Jellyfin keeps its library in a SQLite database that it writes while running. Th
 ## Desktop (local)
 
 The desktop job backs up my home directory to the home server's HDD over SFTP. It skips paths in an exclude file, folders with a `.nobackup` marker or a cache tag, and Python virtualenvs.
+
+The job runs at 14:00 because the desktop's network is often off overnight. Before each backup it runs `restic unlock`, so a lock left behind by an interrupted run doesn't block the next one. If a run fails, systemd retries it every 30 minutes until its start limit (four starts within four hours) refuses another start. The service uses `RestartMode=direct`, so the `OnFailure=` hook posts one Discord alert when systemd gives up and marks the unit failed, instead of one after every attempt.
 
 This repository has no off-site copy and no retention policy yet.
 
