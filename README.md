@@ -31,7 +31,7 @@ The always-on services are unaffected because Jellyfin, Immich, and the dashboar
 | Homepage | Tailscale-only landing dashboard for homelab services (not templated here) | Home server | Always on |
 | Wallos | Self-hosted subscription tracker behind Tailscale Serve (not templated here) | Home server | Always on |
 | [Mission Control](https://github.com/SaiAnumula/homelab-mission-control) | Monitoring dashboard for every node | Home server | Always on |
-| Prometheus, Grafana, Loki, Alloy, and Alertmanager | Metrics, dashboards, log aggregation, and alerting to Discord for every host and its containers | Home server | Always on |
+| Prometheus, Grafana, Loki, Alloy, and Alertmanager | Metrics, dashboards, log aggregation, and alerting to Discord for every host and its containers | Home server | Stopped since December 2026 |
 | restic | Encrypted, deduplicated backups of photos, configs, and the desktop | Home server and desktop | Scheduled |
 | Cockpit | Host administration web UI over Tailscale | All Linux hosts | Always on |
 
@@ -58,20 +58,20 @@ See [docs/network-topology.md](docs/network-topology.md) for the diagram and tru
 
 Agents listen only on the LAN and the tailnet.
 
-Alongside Mission Control, the home server runs a standard observability layer. Prometheus scrapes node-exporter, cAdvisor, and blackbox probes on every host. Grafana serves the dashboards. Loki stores container and host logs that Alloy ships from each host. These containers belong to the live deployment but are not part of the Compose projects in this repository.
+Until December 2026, the home server also ran a standard observability layer alongside Mission Control. Prometheus scraped node-exporter, cAdvisor, and blackbox probes on every host. Grafana served the dashboards. Loki stored container and host logs that Alloy shipped from each host. I stopped that layer, along with its exporters and Alloy on the home server and the desktop, and now use Mission Control on its own. The containers and their config are still on the server, so the setup can be started again. They belong to the live deployment but are not part of the Compose projects in this repository.
 
 ### Alerting
 
 Every alert ends up in a private Discord channel:
 
-- Prometheus alert rules cover hosts that are down or unreachable, CPU, memory, disk, and temperature limits, disks predicted to fill, failed HTTP probes, killed containers, expiring TLS certificates, and failed systemd units. Alertmanager sends them to Discord. It reads the webhook URL from a secret file, not from its config.
+- Not running while the observability layer is stopped: Prometheus alert rules cover hosts that are down or unreachable, CPU, memory, disk, and temperature limits, disks predicted to fill, failed HTTP probes, killed containers, expiring TLS certificates, and failed systemd units. Alertmanager sends them to Discord. It reads the webhook URL from a secret file, not from its config.
 - smartd on the home server and the laptop node runs a short SMART self-test every day and a long one every week. It reports failing health checks and temperature limits to Discord through a small hook script.
 - Each scheduled job is a systemd unit with an `OnFailure=` hook that posts the failed unit's name to Discord, at most once every 6 hours per unit.
 - A separate check runs every 10 minutes and alerts if the newest photo backup is older than expected.
 
-Prometheus and Alertmanager run on the server they watch, so an outage of that server would also silence its alerts. A dead-man switch on healthchecks.io covers that case from outside the homelab:
+Anything that runs on the server it watches goes quiet when that server is down. Dead-man checks on healthchecks.io cover that case from outside the homelab:
 
-- A `Watchdog` rule in Prometheus always fires. Alertmanager routes it to a separate receiver that pings healthchecks.io every 5 minutes. If the pings stop because the server, Prometheus, Alertmanager, or the network is down, healthchecks.io alerts on Discord.
+- Not running while the observability layer is stopped: a `Watchdog` rule in Prometheus always fired. Alertmanager routed it to a separate receiver that pinged healthchecks.io every 5 minutes, so healthchecks.io alerted on Discord if the server, Prometheus, Alertmanager, or the network went down.
 - The Mission Control alerter and the nightly photo backup ping their own healthchecks.io checks when they finish, and report a failure when the run fails. A missed or failed ping also alerts on Discord.
 - The ping URLs are secrets. They live in files on the server and stay out of Git.
 
