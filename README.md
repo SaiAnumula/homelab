@@ -35,7 +35,9 @@ The always-on services are unaffected because Jellyfin, Immich, and the dashboar
 | restic | Encrypted, deduplicated backups of photos, configs, and the desktop | Home server and desktop | Scheduled |
 | Cockpit | Host administration web UI over Tailscale | All Linux hosts | Always on |
 
-I retired Plex in December 2026, and Jellyfin now serves the media library on its own. The Plex config is archived on the server in case I need it back.
+I retired Plex in December 2026, and Jellyfin now serves the media library on its own. See [Moving from Plex to Jellyfin](#moving-from-plex-to-jellyfin) for why.
+
+I also retired the Playit tunnel I used to let friends join game servers, along with the game servers themselves. Nothing in the homelab is reachable from the public internet now.
 
 ## Networking and access
 
@@ -80,6 +82,14 @@ Prometheus and Alertmanager run on the server they watch, so an outage of that s
 ### Containers for each service
 
 Each service has its own Docker Compose file, so I can read, rebuild, or move it on its own. Application data and secrets stay on the server and out of Git.
+
+### Moving from Plex to Jellyfin
+
+I ran Plex and Jellyfin side by side on the same media library for a while to see whether Jellyfin could replace Plex completely. In December 2026 I made the switch and retired Plex. Its config is archived on the server in case I need it back.
+
+One media server is simpler to run than two. There is one container to update, one set of transcoding settings, and one config to back up. Plex has also moved features behind payments. Watching my own videos away from home now needs a paid pass on the server owner's account or the viewer's, and by default people sign in to my server through a Plex account.
+
+Jellyfin is free and open source, with no subscription or locked features. Its user accounts live on my server instead of with a central service. It streams the same way over Tailscale whether I'm home or not, and I decide how transcoding, metadata, and plugins work. The trade-off is polish. Jellyfin's apps are rougher than Plex's, setup takes more manual work, and it is harder to use day to day.
 
 ### GPU transcoding on the home server
 

@@ -39,13 +39,7 @@
 
   <rect class="box" x="38" y="224" width="184" height="48"/>
   <text class="b-title" x="50" y="244">Desktop &amp; Laptop</text>
-  <text class="b-txt" x="50" y="261">Agents, exporters, game svrs</text>
-
-  <!-- Playit box bottom-left -->
-  <rect class="box" x="24" y="314" width="212" height="52"/>
-  <text class="b-title" x="38" y="336">Playit Tunnel</text>
-  <text class="b-txt" x="38" y="353">External players (game port only)</text>
-  <line class="dotted" x1="130" y1="314" x2="130" y2="276" marker-end="url(#arr)"/>
+  <text class="b-txt" x="50" y="261">Agents, exporters</text>
 
   <!-- Center: Tailscale Overlay -->
   <rect class="ts-box" x="286" y="146" width="176" height="92"/>
@@ -107,6 +101,4 @@
   <line class="dashed" x1="336" y1="396" x2="368" y2="396"/>
   <text class="lbl" x="376" y="400">Cross-site polling / metrics</text>
 
-  <line class="dotted" x1="560" y1="396" x2="592" y2="396"/>
-  <text class="lbl" x="600" y="400">Playit game port</text>
 </svg>
