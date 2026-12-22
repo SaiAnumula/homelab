@@ -87,9 +87,9 @@ Each service has its own Docker Compose file, so I can read, rebuild, or move it
 
 I ran Plex and Jellyfin side by side on the same media library for a while to see whether Jellyfin could replace Plex completely. In December 2026 I made the switch and retired Plex. Its config is archived on the server in case I need it back.
 
-One media server is simpler to run than two. There is one container to update, one set of transcoding settings, and one config to back up. Plex has also moved features behind payments. Streaming from outside the home network now needs a paid pass, and clients sign in through a Plex account even when the server is mine.
+One media server is simpler to run than two. There is one container to update, one set of transcoding settings, and one config to back up. Plex has also moved features behind payments. Watching my own videos away from home now needs a paid pass on the server owner's account or the viewer's, and by default people sign in to my server through a Plex account.
 
-Jellyfin is free and open source, with no account, subscription, or locked features. It streams the same way over Tailscale whether I'm home or not, and I decide how transcoding, metadata, and plugins work. The trade-off is polish. Jellyfin's apps are rougher than Plex's, setup takes more manual work, and it is harder to use day to day.
+Jellyfin is free and open source, with no subscription or locked features. Its user accounts live on my server instead of with a central service. It streams the same way over Tailscale whether I'm home or not, and I decide how transcoding, metadata, and plugins work. The trade-off is polish. Jellyfin's apps are rougher than Plex's, setup takes more manual work, and it is harder to use day to day.
 
 ### GPU transcoding on the home server
 
